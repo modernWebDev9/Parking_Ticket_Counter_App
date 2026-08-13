@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Parking + Ticket Counter · Project Requirements & Tech Stack</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    /* ----- RESET & BASE ----- */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    body {
+      background: #f0f5fc;
+      padding: 2rem 1.5rem;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      max-width: 1300px;
+      width: 100%;
+    }
+    a {
+      text-align: center;
+      text-decoration: none;
+    }
+
+    /* ----- HEADER ----- */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      margin-bottom: 2rem;
+    }
+
+    .header h1 {
+      font-size: 2.2rem;
+      font-weight: 800;
+      background: linear-gradient(145deg, #0a2a44, #1a5276);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+
+    .header h1 i {
+      background: linear-gradient(135deg, #1a5276, #0d3b5a);
+      color: white;
+      padding: 0.5rem 0.9rem;
+      border-radius: 18px;
+      -webkit-text-fill-color: white;
+      font-size: 1.8rem;
+      box-shadow: 0 6px 14px rgba(20, 60, 100, 0.25);
+    }
+
+    .badge {
+      background: white;
+      padding: 0.5rem 1.5rem;
+      border-radius: 60px;
+      font-weight: 600;
+      color: #1a4a72;
+      border: 1px solid rgba(26, 73, 114, 0.15);
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.02);
+    }
+
+    .badge i {
+      margin-right: 8px;
+      color: #2d7ab5;
+    }
+
+    /* ----- STATS ----- */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .stat-card {
+      background: white;
+      border-radius: 24px;
+      padding: 1.2rem 1.5rem;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.03);
+      border: 1px solid rgba(0, 0, 0, 0.02);
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .stat-card i {
+      font-size: 2rem;
+      width: 50px;
+      height: 50px;
+      background: #eef4fa;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a4a72;
+    }
+
+    .stat-card .info h4 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #5b6f82;
+      font-weight: 600;
+    }
+
+    .stat-card .info p {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: #0b263b;
+    }
+
+    /* ----- MODULES ----- */
+    .modules {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+      gap: 2rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .module-card {
+      background: white;
+      border-radius: 32px;
+      padding: 1.8rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.04);
+      border: 1px solid rgba(200, 215, 230, 0.3);
+      transition: 0.2s;
+    }
+
+    .module-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(18, 52, 86, 0.08);
+    }
+
+    .module-header {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.2rem;
+      border-bottom: 2px solid #f0f5fa;
+      padding-bottom: 1rem;
+    }
+
+    .module-header .icon-bg {
+      width: 48px;
+      height: 48px;
+      background: #e3edf6;
+      border-radius: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #1a4f7a;
+      font-size: 1.8rem;
+    }
+
+    .module-header h2 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: #0c2b44;
+    }
+
+    .module-header .chip {
+      margin-left: auto;
+      background: #dce8f2;
+      padding: 0.2rem 0.9rem;
+      border-radius: 40px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: #1a3f5c;
+    }
+
+    .feature-list {
+      list-style: none;
+    }
+
+    .feature-list li {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+      padding: 0.5rem 0;
+      font-size: 0.95rem;
+      color: #1e3347;
+      border-bottom: 1px solid #f0f5fc;
+    }
+
+    .feature-list li:last-child {
+      border-bottom: none;
+    }
+
+    .feature-list li i {
+      width: 22px;
+      color: #2a7bb5;
+    }
+
+    .calc-box {
+      background: #f6faff;
+      border-radius: 20px;
+      padding: 0.8rem 1.2rem;
+      margin-top: 0.8rem;
+      border-left: 4px solid #2a7bb5;
+    }
+
+    .calc-box p {
+      font-size: 0.9rem;
+      color: #15334b;
+    }
+
+    .calc-box strong {
+      color: #003366;
+    }
+
+    /* ----- TECH STACK ----- */
+    .tech-section {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+      margin: 2rem 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+      border: 1px solid rgba(200, 215, 230, 0.3);
+    }
+
+    .tech-section h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.5rem;
+      color: #0b2d47;
+      margin-bottom: 1.5rem;
+    }
+
+    .tech-section h3 i {
+      color: #1a6a9a;
+    }
+
+    .tech-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .tech-item {
+      background: #f6faff;
+      border-radius: 20px;
+      padding: 1rem 1.2rem;
+      border: 1px solid #e7f0f9;
+    }
+
+    .tech-item .label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5b7a94;
+      font-weight: 600;
+    }
+
+    .tech-item .value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: #0a2a44;
+      margin-top: 0.2rem;
+    }
+
+    .tech-item .desc {
+      font-size: 0.85rem;
+      color: #3b5e7a;
+      margin-top: 0.3rem;
+    }
+
+    /* ----- DIAGRAM ----- */
+    .diagram-section {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+      margin: 2rem 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+      border: 1px solid rgba(200, 215, 230, 0.3);
+    }
+
+    .diagram-title {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .diagram-title i {
+      font-size: 1.5rem;
+      color: #1f6390;
+      background: #e5eff8;
+      padding: 0.5rem;
+      border-radius: 16px;
+    }
+
+    .diagram-title h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #0b2d47;
+    }
+
+    .flow-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .flow-step {
+      background: #f0f6fe;
+      padding: 0.7rem 1.5rem;
+      border-radius: 100px;
+      font-weight: 600;
+      color: #123753;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      font-size: 0.9rem;
+      border: 1px solid rgba(40, 100, 160, 0.1);
+    }
+
+    .flow-step i {
+      color: #1f6b9e;
+    }
+
+    .flow-arrow {
+      font-size: 1.2rem;
+      color: #7b98b3;
+    }
+
+    .flow-split {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.2rem;
+      margin: 1.5rem 0 0.5rem;
+    }
+
+    .split-item {
+      background: #f9fcff;
+      padding: 0.5rem 2rem;
+      border-radius: 60px;
+      border: 1px dashed #b6cfe5;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 0.9rem;
+    }
+
+    .split-item i {
+      color: #1d6a96;
+    }
+
+    /* ----- DB SCHEMA ----- */
+    .schema-section {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+      margin: 2rem 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+      border: 1px solid rgba(200, 215, 230, 0.3);
+    }
+
+    .schema-section h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.3rem;
+      color: #0b2d47;
+      margin-bottom: 1.2rem;
+    }
+
+    .schema-section h3 i {
+      color: #1a6a9a;
+    }
+
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .schema-card {
+      background: #f6faff;
+      border-radius: 20px;
+      padding: 1rem 1.2rem;
+      border: 1px solid #e7f0f9;
+    }
+
+    .schema-card h4 {
+      color: #0a2a44;
+      font-size: 1rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .schema-card ul {
+      list-style: none;
+      font-size: 0.85rem;
+      color: #1e3f5a;
+    }
+
+    .schema-card ul li {
+      padding: 0.2rem 0;
+      border-bottom: 1px dashed #dce8f2;
+    }
+
+    .schema-card ul li:last-child {
+      border-bottom: none;
+    }
+
+    /* ----- ROADMAP ----- */
+    .roadmap-section {
+      background: white;
+      border-radius: 32px;
+      padding: 2rem;
+      margin: 2rem 0;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.02);
+      border: 1px solid rgba(200, 215, 230, 0.3);
+    }
+
+    .roadmap-section h3 {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      font-size: 1.3rem;
+      color: #0b2d47;
+      margin-bottom: 1.2rem;
+    }
+
+    .roadmap-section h3 i {
+      color: #1a6a9a;
+    }
+
+    .roadmap-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .roadmap-item {
+      background: #f6faff;
+      padding: 1rem;
+      border-radius: 20px;
+      border-left: 4px solid #2a7bb5;
+    }
+
+    .roadmap-item .step {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: #5b7a94;
+      font-weight: 600;
+    }
+
+    .roadmap-item .desc {
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: #0a2a44;
+      margin-top: 0.2rem;
+    }
+
+    /* ----- FOOTER ----- */
+    .footer {
+      margin-top: 2.5rem;
+      text-align: center;
+      color: #4b6b84;
+      font-size: 0.9rem;
+      border-top: 1px solid #dbe6f0;
+      padding-top: 2rem;
+      display: flex;
+      justify-content: center;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .footer i {
+      color: #1e6f9e;
+    }
+
+    @media (max-width: 600px) {
+      .header h1 {
+        font-size: 1.6rem;
+      }
+
+      .module-card {
+        padding: 1.2rem;
+      }
+
+      .flow-step {
+        padding: 0.5rem 1rem;
+        font-size: 0.8rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+      <h1><i class="fas fa-parking"></i> Park + Ticket</h1>
+      <div class="badge"><i class="fas fa-code"></i> Android · Kotlin · Room · Bluetooth</div>
+      <a href="./frontend_arche.png">
+        <div class="flow-row">
+          <span class="flow-step"><i class="fas fa-eye"></i> View Frontend View Architecture</span>
+        </div>
+      </a>
+    </div>
+
+    <!-- ===== STATS ===== -->
+    <div class="stats-grid">
+      <div class="stat-card"><i class="fas fa-car"></i>
+        <div class="info">
+          <h4>Parking</h4>
+          <p>Car / Bike</p>
+        </div>
+      </div>
+      <div class="stat-card"><i class="fas fa-ticket-alt"></i>
+        <div class="info">
+          <h4>Ticket Counter</h4>
+          <p>Adult · Child</p>
+        </div>
+      </div>
+      <div class="stat-card"><i class="fas fa-print"></i>
+        <div class="info">
+          <h4>Print</h4>
+          <p>2″ / 3″ thermal</p>
+        </div>
+      </div>
+      <div class="stat-card"><i class="fas fa-chart-pie"></i>
+        <div class="info">
+          <h4>Reports</h4>
+          <p>Daily / Monthly</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== MODULES ===== -->
+    <div class="modules">
+      <!-- Parking Module -->
+      <div class="module-card">
+        <div class="module-header">
+          <div class="icon-bg"><i class="fas fa-parking"></i></div>
+          <h2>Parking</h2>
+          <span class="chip">vehicle</span>
+        </div>
+        <ul class="feature-list">
+          <li><i class="fas fa-motorcycle"></i> Select car / bike / other</li>
+          <li><i class="fas fa-calculator"></i> Auto price based on vehicle type</li>
+          <li><i class="fas fa-clock"></i> Entry time · duration · status</li>
+          <li><i class="fas fa-print"></i> Print ticket (Bluetooth 2″/3″)</li>
+          <li><i class="fas fa-database"></i> Master table: price per branch</li>
+        </ul>
+        <div class="calc-box">
+          <p><i class="fas fa-tag" style="margin-right: 6px; color: #1f6b9e;"></i> <strong>Example</strong> &nbsp; Car =
+            $5 · Bike = $3</p>
+        </div>
+      </div>
+
+      <!-- Ticket Counter Module -->
+      <div class="module-card">
+        <div class="module-header">
+          <div class="icon-bg"><i class="fas fa-ticket-alt"></i></div>
+          <h2>Ticket Counter</h2>
+          <span class="chip">visitor</span>
+        </div>
+        <ul class="feature-list">
+          <li><i class="fas fa-user"></i> Adults (18+) &amp; kids (under 18)</li>
+          <li><i class="fas fa-calculator"></i> Auto total: (adults × rate) + (kids × rate)</li>
+          <li><i class="fas fa-users"></i> Total headcount shown</li>
+          <li><i class="fas fa-print"></i> Print entry ticket (thermal)</li>
+          <li><i class="fas fa-sliders-h"></i> Price configurable in master table</li>
+        </ul>
+        <div class="calc-box">
+          <p><i class="fas fa-calculator" style="margin-right: 6px; color: #1f6b9e;"></i> <strong>Example</strong>
+            &nbsp; 2 adults (×$30) + 1 kid (×$15) = <span
+              style="background:#dce9f5;padding:0.1rem 0.6rem;border-radius:30px;font-weight:600;">$75</span>
+            &nbsp;·&nbsp; total 3</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== TECH STACK ===== -->
+    <div class="tech-section">
+      <h3><i class="fas fa-cogs"></i> Tech Stack</h3>
+      <div class="tech-grid">
+        <div class="tech-item">
+          <div class="label"><i class="fas fa-code"></i> Language</div>
+          <div class="value">Kotlin</div>
+          <div class="desc">Official Android language, concise & safe</div>
+        </div>
+        <div class="tech-item">
+          <div class="label"><i class="fas fa-mobile-alt"></i> IDE</div>
+          <div class="value">Android Studio</div>
+          <div class="desc">Official IDE, free</div>
+        </div>
+        <div class="tech-item">
+          <div class="label"><i class="fas fa-database"></i> Database</div>
+          <div class="value">Room (SQLite)</div>
+          <div class="desc">Google ORM for local DB</div>
+        </div>
+        <div class="tech-item">
+          <div class="label"><i class="fas fa-paint-brush"></i> UI</div>
+          <div class="value">XML + View</div>
+          <div class="desc">Traditional, lots of resources for beginners</div>
+        </div>
+        <div class="tech-item">
+          <div class="label"><i class="fas fa-bluetooth-b"></i> Bluetooth</div>
+          <div class="value">BluetoothSPP</div>
+          <div class="desc">Serial communication library</div>
+        </div>
+        <div class="tech-item">
+          <div class="label"><i class="fas fa-print"></i> Printer</div>
+          <div class="value">ESC/POS</div>
+          <div class="desc">Standard thermal printer commands</div>
+        </div>
+        <div class="tech-item">
+          <div class="label"><i class="fas fa-sitemap"></i> Architecture</div>
+          <div class="value">MVVM</div>
+          <div class="desc">Model-View-ViewModel for structured code</div>
+        </div>
+        <div class="tech-item">
+          <div class="label"><i class="fas fa-users"></i> DI (optional)</div>
+          <div class="value">Dagger Hilt</div>
+          <div class="desc">Can be added later</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== USER FLOW DIAGRAM ===== -->
+    <div class="diagram-section">
+      <div class="diagram-title">
+        <i class="fas fa-project-diagram"></i>
+        <h3>User Flow &amp; Module Structure</h3>
+      </div>
+
+      <div class="flow-row">
+        <span class="flow-step"><i class="fas fa-home"></i> Dashboard</span>
+        <span class="flow-arrow"><i class="fas fa-arrow-right"></i></span>
+        <span class="flow-step"><i class="fas fa-parking"></i> Parking</span>
+        <span class="flow-arrow"><i class="fas fa-arrow-right"></i></span>
+        <span class="flow-step"><i class="fas fa-print"></i> Print Ticket</span>
+      </div>
+
+      <div style="display:flex;justify-content:center;margin:0.2rem 0;">
+        <span style="background:#eaf2fa;padding:0.2rem 1rem;border-radius:40px;font-size:0.8rem;color:#1a4f72;"><i
+            class="fas fa-arrow-down"></i> OR</span>
+      </div>
+
+      <div class="flow-row">
+        <span class="flow-step"><i class="fas fa-home"></i> Dashboard</span>
+        <span class="flow-arrow"><i class="fas fa-arrow-right"></i></span>
+        <span class="flow-step"><i class="fas fa-ticket-alt"></i> Ticket Counter</span>
+        <span class="flow-arrow"><i class="fas fa-arrow-right"></i></span>
+        <span class="flow-step"><i class="fas fa-print"></i> Print Ticket</span>
+      </div>
+
+      <div class="flow-split">
+        <div class="split-item"><i class="fas fa-car"></i> Parking: vehicle only (no age)</div>
+        <div class="split-item"><i class="fas fa-user-friends"></i> Ticket: adult / kid count</div>
+      </div>
+    </div>
+
+    <!-- ===== DATABASE SCHEMA ===== -->
+    <div class="schema-section">
+      <h3><i class="fas fa-table"></i> Database Schema (Room Entities)</h3>
+      <div class="schema-grid">
+        <div class="schema-card">
+          <h4>🚗 Vehicle</h4>
+          <ul>
+            <li>id: Int (PK)</li>
+            <li>vehicleNumber: String</li>
+            <li>type: String (car/bike)</li>
+            <li>entryTime: Long</li>
+            <li>exitTime: Long?</li>
+            <li>status: String (parked/paid/exited)</li>
+            <li>amount: Double</li>
+            <li>branchId: Int (FK)</li>
+          </ul>
+        </div>
+        <div class="schema-card">
+          <h4>🎫 Ticket</h4>
+          <ul>
+            <li>id: Int (PK)</li>
+            <li>adultCount: Int</li>
+            <li>childCount: Int</li>
+            <li>totalAmount: Double</li>
+            <li>issuedAt: Long</li>
+            <li>branchId: Int (FK)</li>
+          </ul>
+        </div>
+        <div class="schema-card">
+          <h4>💰 PriceRule</h4>
+          <ul>
+            <li>id: Int (PK)</li>
+            <li>category: String (car/bike/adult/child)</li>
+            <li>price: Double</li>
+            <li>branchId: Int (FK)</li>
+            <li>updatedAt: Long</li>
+          </ul>
+        </div>
+        <div class="schema-card">
+          <h4>🏢 Branch</h4>
+          <ul>
+            <li>id: Int (PK)</li>
+            <li>name: String</li>
+            <li>address: String</li>
+            <li>createdAt: Long</li>
+          </ul>
+        </div>
+        <div class="schema-card">
+          <h4>👤 User (Login)</h4>
+          <ul>
+            <li>id: Int (PK)</li>
+            <li>username: String (UNIQUE)</li>
+            <li>password: String (hashed)</li>
+            <li>role: String (admin/manager)</li>
+            <li>branchId: Int (FK)</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== DEVELOPMENT ROADMAP ===== -->
+    <div class="roadmap-section">
+      <h3><i class="fas fa-road"></i> Development Roadmap</h3>
+      <div class="roadmap-list">
+        <div class="roadmap-item">
+          <div class="step">Step 1</div>
+          <div class="desc">📦 Install Android Studio + Create Project (Kotlin)</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="step">Step 2</div>
+          <div class="desc">🗄️ Setup Room DB (Entities, DAO, Database)</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="step">Step 3</div>
+          <div class="desc">🎨 Dashboard UI (Two main buttons)</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="step">Step 4</div>
+          <div class="desc">🚗 Parking Module (Select → Calculate → Save)</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="step">Step 5</div>
+          <div class="desc">🎫 Ticket Module (Adult/Child → Calculate → Save)</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="step">Step 6</div>
+          <div class="desc">🖨️ Bluetooth + Printer Integration (ESC/POS)</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="step">Step 7</div>
+          <div class="desc">📊 Report Screen (Date/Branch filters)</div>
+        </div>
+        <div class="roadmap-item">
+          <div class="step">Step 8</div>
+          <div class="desc">🔐 Login + Multi-branch support</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== FOOTER ===== -->
+    <div class="footer">
+      <span><i class="fas fa-bluetooth-b"></i> Bluetooth 2″ / 3″ printer</span>
+      <span><i class="fas fa-mobile-alt"></i> Android App (Kotlin + Room)</span>
+      <span><i class="fas fa-check-circle" style="color:#1f874b;"></i> Auto calculation · Print preview</span>
+      <span><i class="fas fa-clock"></i> 8-hour prototype (core features)</span>
+    </div>
+
+  </div>
+</body>
+
+</html>
